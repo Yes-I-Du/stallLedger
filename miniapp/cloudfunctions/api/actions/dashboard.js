@@ -1,5 +1,5 @@
 const { db, _, C } = require('../lib/db');
-const { requireUser, isSuperAdmin } = require('../lib/auth');
+const { requireUser } = require('../lib/auth');
 const { resolveStalls } = require('../lib/scope');
 const { moneyStr, toMoney } = require('../lib/money');
 const { today, currentMonth, parseMonth } = require('../lib/time');
@@ -32,7 +32,7 @@ async function summary(event) {
   const user = await requireUser();
   const q = event.query || {};
   const month = parseMonth(q.month);
-  const stalls = await resolveStalls(user, null);
+  const stalls = await resolveStalls(user, q.stallId);
   const stallIds = stalls.map((s) => s.id);
 
   let revenueTotal = 0;
@@ -78,7 +78,7 @@ async function summary(event) {
     missingRevenues += countMissing(month, dates);
   }
 
-  const pending = await countPending(isSuperAdmin(user) ? null : stallIds);
+  const pending = await countPending(stallIds);
   const todos = [];
   if (month === current && !todayEntered) {
     todos.push({ id: 'missing', title: '今日营收未录', desc: '去录入今天的营收', tone: 'orange', action: 'revenue' });
@@ -103,6 +103,8 @@ async function summary(event) {
 
   return {
     month,
+    scope: q.stallId ? 'STALL' : 'ALL',
+    stallId: q.stallId ? Number(q.stallId) : null,
     revenueTotal: moneyStr(revenueTotal),
     expenseTotal: moneyStr(expenseTotal),
     profit: moneyStr(toMoney(revenueTotal - expenseTotal)),

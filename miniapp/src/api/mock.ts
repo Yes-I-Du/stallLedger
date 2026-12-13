@@ -933,7 +933,13 @@ export async function mockRequest<T>(options: RequestOptions): Promise<T> {
       isManager?: boolean;
       managerStallIds?: number[];
     };
-    if (employees.some((item) => item.code === payload.code)) {
+    const maxCode = employees.reduce(
+      (max, item) =>
+        /^\d{6}$/.test(item.code) ? Math.max(max, Number(item.code)) : max,
+      0
+    );
+    const code = payload.code || String(maxCode + 1).padStart(6, "0");
+    if (employees.some((item) => item.code === code)) {
       throw new ApiException("EMPLOYEE_CODE_EXISTS", "工号已存在");
     }
     const created: Employee & {
@@ -941,7 +947,7 @@ export async function mockRequest<T>(options: RequestOptions): Promise<T> {
       managerStallIds?: number[];
     } = {
       id: nextId(employees),
-      code: payload.code,
+      code,
       name: payload.name,
       isManager: !!payload.isManager,
       managerStallIds: payload.managerStallIds || [],

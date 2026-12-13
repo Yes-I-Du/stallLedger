@@ -313,6 +313,8 @@ export interface TodoItem {
 
 export interface DashboardSummary {
   month: string;
+  scope?: "STALL" | "ALL";
+  stallId?: number | null;
   revenueTotal: string;
   expenseTotal: string;
   profit: string;
@@ -352,7 +354,8 @@ export interface EmployeeDetail {
 }
 
 export interface EmployeeCreate {
-  code: string;
+  /** 兼容旧字段；当前由后端自动生成 6 位工号，前端不再传 */
+  code?: string;
   name: string;
   phone?: string;
   hireDate: string;

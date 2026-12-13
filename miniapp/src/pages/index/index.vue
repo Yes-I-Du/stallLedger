@@ -43,6 +43,10 @@
       </view>
     </view>
 
+    <view v-if="loggedIn" class="scope-hint">
+      数据范围：{{ stallName }}（当前档口） · 全部档口汇总见报表
+    </view>
+
     <view v-if="loggedIn" class="stat-list">
       <StatCard
         label="本月营收"
@@ -114,7 +118,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { onPullDownRefresh, onShow } from "@dcloudio/uni-app";
 import LoginPrompt from "@/components/LoginPrompt.vue";
 import StatCard from "@/components/StatCard.vue";
@@ -166,6 +170,15 @@ const todayText = computed(() => {
   return `${todayISO()} ${weekdays[new Date().getDay()]}`;
 });
 
+watch(
+  () => auth.currentStall?.id,
+  (id, previous) => {
+    if (id && id !== previous) {
+      load();
+    }
+  }
+);
+
 onShow(() => {
   auth.restore();
   if (!auth.isLoggedIn) {
@@ -194,8 +207,13 @@ async function ensureLoginAndLoad() {
 }
 
 async function load() {
+  const stallId = auth.currentStall?.id;
+  if (!stallId) {
+    summary.value = null;
+    return;
+  }
   try {
-    summary.value = await reportApi.dashboard();
+    summary.value = await reportApi.dashboard(stallId);
   } catch (error) {
     showError(error);
   }
@@ -290,6 +308,12 @@ function showError(error: unknown) {
   justify-content: center;
   font-size: 28rpx;
   font-weight: 700;
+}
+
+.scope-hint {
+  font-size: 22rpx;
+  color: var(--muted);
+  margin: 0 4rpx 10rpx;
 }
 
 .today-card .amount {
