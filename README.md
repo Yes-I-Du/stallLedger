@@ -36,7 +36,7 @@ npm install
 npm run dev:mp-weixin
 ```
 
-微信开发者工具导入 `miniapp/dist/dev/mp-weixin`。
+微信开发者工具导入 **`miniapp/` 根目录**（`project.config.json` 的 `miniprogramRoot` 已指向 `dist/dev/mp-weixin`）。
 
 常用命令：
 
@@ -68,6 +68,7 @@ npm run build:mp-weixin
 
 ## 文档
 
+- **新成员必读**：`docs/开发入门-从零启动与编译.md`
 - 需求规格：`docs/食堂多档口营收记账系统需求规格说明书-v1.1.md`
 - ERP 适配评估：`docs/ERP功能评估.md`
 - 云开发技术方案：`docs/技术方案-微信云开发.md`

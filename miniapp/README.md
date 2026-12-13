@@ -50,7 +50,7 @@ npm install
 npm run dev:mp-weixin
 ```
 
-用微信开发者工具「导入项目」，选择 `miniapp/dist/dev/mp-weixin`。
+用微信开发者工具「导入项目」，目录选择 **`miniapp/` 根目录**（不要直接导入 `dist/dev/mp-weixin`；项目配置已把 `miniprogramRoot` 指向该目录）。
 
 ### 运行模式
 
@@ -148,6 +148,7 @@ miniapp/
 
 ## 与全项目文档的对应
 
+- 新成员入门：`docs/开发入门-从零启动与编译.md`
 - 需求规格：`docs/食堂多档口营收记账系统需求规格说明书-v1.1.md`
 - ERP 适配评估：`docs/ERP功能评估.md`
 - 云开发技术方案：`docs/技术方案-微信云开发.md`

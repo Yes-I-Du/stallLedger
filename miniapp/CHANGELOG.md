@@ -39,6 +39,8 @@
 - **角色命名调整**：不再使用“老板/超级管理员”等口语化称呼，展示统一为「管理员 / 档口负责人」；首个登录者默认姓名改为 `Admin`。
 - **云开发单后端收敛**：移除 Java 后端、MySQL/PostgreSQL 脚本与 HTTP 请求分支；`request.ts` 只保留 Mock 与云函数两种模式。
 - **文档整理**：新增 ERP 适配评估，重写文档索引、联调发布、开发指南中的 Java/HTTP 说明。
+- **新成员文档**：新增 `docs/开发入门-从零启动与编译.md`，覆盖 clone、依赖、环境变量、开发者工具导入、云函数部署、开发/编译/提交与排错。
+- **项目配置**：`src/manifest.json` 补齐 mp-weixin AppID，构建产物 `project.config.json` 的 appid 不再为 `touristappid`；开发者工具统一导入 `miniapp/` 根目录。
 
 ## 2026-12-12
 
