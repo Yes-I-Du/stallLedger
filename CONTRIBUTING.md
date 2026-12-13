@@ -102,6 +102,8 @@ Reviewer 会给出：
 
 合并方式：**Squash and merge**，合并后删除功能分支。
 
+> 由于当前只有一名 committer，committer 自己的 PR 无法获得他人 approval：CI 通过后使用管理员 bypass 合入。团队成员的 PR 必须由 committer approve 后才能合入。
+
 > 合入后 `dev` 会自动触发一次 CI；若失败，committer 负责回滚或立即修复。
 
 ## 3. 分支保护约定
