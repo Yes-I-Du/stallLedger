@@ -2,8 +2,10 @@ import { buildQuery, request } from "./request";
 import type { DashboardSummary, Ledger, ReportOverview } from "@/types/api";
 
 export const reportApi = {
-  dashboard() {
-    return request<DashboardSummary>({ url: "/dashboard/summary" });
+  dashboard(stallId?: number) {
+    return request<DashboardSummary>({
+      url: `/dashboard/summary${buildQuery({ stallId })}`,
+    });
   },
 
   ledger(month: string) {

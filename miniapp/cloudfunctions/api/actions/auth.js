@@ -81,7 +81,7 @@ async function login() {
       // 非管理员用户：微信登录后需要管理员提供的 6 位验证码
       return {
         needCode: true,
-        message: '该微信号尚未开通，请输入管理员提供的 6 位验证码',
+        message: '该微信号尚未开通，请输入管理员提供的 6 位验证码（数字+字母）',
       };
     }
     user = await provisionOwner({ openid: oid });
@@ -101,8 +101,8 @@ async function login() {
  */
 async function loginByCode(event) {
   const code = String(event.payload?.code || '').trim();
-  if (!/^\d{6}$/.test(code)) {
-    throw new BizError(40000, '请输入 6 位数字验证码');
+  if (!/^[0-9A-Za-z]{6}$/.test(code)) {
+    throw new BizError(40000, '请输入 6 位数字+字母验证码');
   }
   const oid = openid();
   if (!oid) throw new BizError(40100, '无法获取微信身份');

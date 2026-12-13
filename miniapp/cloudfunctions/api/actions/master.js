@@ -7,6 +7,7 @@ const { writeHistory } = require('../lib/audit');
 const { commissionRateOf } = require('../lib/commission');
 const { stallDisplayName } = require('../lib/stall');
 const { generateLoginCode } = require('../lib/loginCode');
+const { nextEmployeeCode } = require('../lib/id');
 const { recalcLedger } = require('../lib/ledger');
 const { addDays } = require('../lib/salary');
 const { BizError } = require('../lib/response');
@@ -407,6 +408,7 @@ async function clearStallManager(event) {
 
   const managerUserId = Number(stall.managerUserId) || 0;
   if (managerUserId) {
+    await detachStallFromEmployee(managerUserId, stallId);
     const managerRes = await db.collection(C.users)
       .where({ id: managerUserId }).limit(1).get();
     const manager = managerRes.data[0];
@@ -562,6 +564,46 @@ async function ensureManagerUser(phone, name, stallIds) {
   return managerUser;
 }
 
+/** 从某账号的员工记录中移除一个负责档口 */
+async function detachStallFromEmployee(userId, stallId) {
+  if (!userId) return;
+  const res = await db.collection(C.employees)
+    .where({ userId: Number(userId) }).limit(10).get();
+  for (const employee of res.data || []) {
+    const ids = (employee.managerStallIds || []).map(Number);
+    if (!ids.includes(Number(stallId))) continue;
+    const next = ids.filter((id) => id !== Number(stallId));
+    await db.collection(C.employees).doc(employee._id).update({
+      data: {
+        managerStallIds: next,
+        isManager: next.length > 0,
+        updatedAt: new Date(),
+      },
+    });
+  }
+}
+
+/** 把负责档口同步到该账号对应的员工记录 */
+async function attachStallsToManagerEmployee(managerUser, stallIds) {
+  if (!managerUser || !managerUser.id || !stallIds.length) return;
+  const res = await db.collection(C.employees)
+    .where({ userId: Number(managerUser.id) }).limit(10).get();
+  for (const employee of res.data || []) {
+    const ids = [...new Set([
+      ...(employee.managerStallIds || []).map(Number),
+      ...stallIds.map(Number),
+    ])];
+    await db.collection(C.employees).doc(employee._id).update({
+      data: {
+        isManager: true,
+        managerStallIds: ids,
+        loginCode: managerUser.loginCode || employee.loginCode || null,
+        updatedAt: new Date(),
+      },
+    });
+  }
+}
+
 /** 一个档口只有一个负责人：清掉其他账号的负责权，再回写档口负责人 */
 async function assignStallManagers(stallIds, managerUser, managerName) {
   const usersRes = await db.collection(C.users).limit(1000).get();
@@ -578,6 +620,10 @@ async function assignStallManagers(stallIds, managerUser, managerName) {
   for (const id of stallIds) {
     const stall = await getStall(id);
     if (!stall) continue;
+    if (stall.managerUserId &&
+      Number(stall.managerUserId) !== Number(managerUser.id)) {
+      await detachStallFromEmployee(stall.managerUserId, id);
+    }
     await db.collection(C.stalls).doc(stall._id).update({
       data: {
         managerUserId: managerUser.id,
@@ -586,6 +632,7 @@ async function assignStallManagers(stallIds, managerUser, managerName) {
       },
     });
   }
+  await attachStallsToManagerEmployee(managerUser, stallIds);
 }
 
 /** 员工管理列表（管理员）：包含全部状态与未来入职的员工 */
@@ -626,9 +673,23 @@ async function manageEmployees() {
     db.collection(C.employees).where({ id: _.in(employeeIds) }).limit(1000).get(),
     db.collection(C.stalls).where({ id: _.in(stallIds) }).limit(100).get(),
   ]);
+  const schoolIds = [...new Set(
+    stallRes.data.map((stall) => Number(stall.schoolId))
+  )];
+  const schoolRes = schoolIds.length
+    ? await db.collection(C.schools).where({ id: _.in(schoolIds) }).limit(100).get()
+    : { data: [] };
+  const schoolNames = {};
+  schoolRes.data.forEach((school) => {
+    schoolNames[Number(school.id)] = school.name;
+  });
   const stallNames = {};
   stallRes.data.forEach((stall) => {
-    stallNames[stall.id] = stall.name;
+    stallNames[stall.id] = stallDisplayName(
+      schoolNames[Number(stall.schoolId)],
+      stall.canteen,
+      stall.name
+    );
   });
 
   const userIds = [...new Set(
@@ -663,7 +724,6 @@ async function createEmployee(event) {
   assertAdmin(user);
 
   const p = event.payload || {};
-  const code = String(p.code || '').trim();
   const name = String(p.name || '').trim();
   const hireDate = String(p.hireDate || '').trim();
   const phone = String(p.phone || '').trim();
@@ -675,7 +735,6 @@ async function createEmployee(event) {
     ? [...new Set(p.managerStallIds.map(Number).filter(Boolean))]
     : [];
 
-  if (!code) throw new BizError(40000, '工号不能为空');
   if (!name) throw new BizError(40000, '姓名不能为空');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(hireDate)) {
     throw new BizError(40000, '入职日期格式不正确');
@@ -697,16 +756,11 @@ async function createEmployee(event) {
     }
   }
 
-  const duplicate = await db.collection(C.employees)
-    .where({ code }).limit(1).get();
-  if (duplicate.data[0]) {
-    throw new BizError(40900, '工号已存在');
-  }
-
   const stalls = await resolveStalls(user, stallId);
   const stall = stalls[0];
   if (!stall) throw new BizError(40400, '档口不存在');
 
+  const code = await nextEmployeeCode();
   const maxRes = await db.collection(C.employees)
     .orderBy('id', 'desc').limit(1).get();
   const id = (maxRes.data[0] ? Number(maxRes.data[0].id) || 0 : 0) + 1;
@@ -805,7 +859,7 @@ async function updateEmployee(event) {
   const employee = employeeRes.data[0];
   if (!employee) throw new BizError(40400, '员工不存在');
 
-  const code = String(p.code === undefined ? employee.code : p.code).trim();
+  const code = String(employee.code || '').trim();
   const name = String(p.name === undefined ? employee.name : p.name).trim();
   const phone = p.phone === undefined
     ? String(employee.phone || '').trim()
@@ -813,7 +867,6 @@ async function updateEmployee(event) {
   const remark = p.remark === undefined
     ? String(employee.remark || '').trim()
     : String(p.remark || '').trim();
-  if (!code) throw new BizError(40000, '工号不能为空');
   if (!name) throw new BizError(40000, '姓名不能为空');
   if (phone && !/^\d{6,20}$/.test(phone)) {
     throw new BizError(40000, '手机号格式不正确');
@@ -983,7 +1036,6 @@ async function updateEmployee(event) {
   }
 
   const employeeUpdate = {
-    code,
     name,
     phone: phone || null,
     remark: remark || null,

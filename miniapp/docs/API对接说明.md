@@ -64,7 +64,7 @@
 | 方法 | 路径 | 说明 | 后端 |
 |---|---|---|---|
 | POST | `/auth/wechat/login` | 微信登录；系统无管理员时首个登录者自动成为管理员；已有管理员且微信未绑定账号时返回 `needCode: true` | ✅ |
-| POST | `/auth/code/login` | 微信登录 + 6 位验证码：输入管理员创建负责人时生成的验证码，绑定当前微信 | ✅ |
+| POST | `/auth/code/login` | 微信登录 + 6 位数字+大小写字母验证码：输入管理员创建负责人时生成的验证码，绑定当前微信 | ✅ |
 | GET | `/auth/me` | 当前用户、角色、档口范围 | ✅ |
 | PUT | `/auth/profile` | 编辑当前登录人姓名/手机号，并同步负责人员工记录 | ✅ |
 | POST | `/auth/logout` | 退出登录 | ✅ |
@@ -100,8 +100,8 @@
 | POST | `/stalls/:id/manager/clear` | 清除负责人；仅管理员 | ✅ |
 | GET | `/employees` | 当前档口在职员工（请假等页面使用） | ✅ |
 | GET | `/employees/manage` | 员工管理列表；负责人返回 `loginCode`、`accountBound`；仅管理员 | ✅ |
-| POST | `/employees` | 新增员工 + 首条任职；负责人（`isManager` + `managerStallIds`）自动生成 6 位登录验证码；仅管理员 | ✅ |
-| PUT | `/employees/{id}` | 编辑资料、调薪（按生效日生成薪资段）、离职、负责人设置；仅管理员 | ✅ |
+| POST | `/employees` | 新增员工 + 首条任职；工号由后端自动生成 6 位自增编号；负责人（`isManager` + `managerStallIds`）自动生成 6 位数字+字母验证码；仅管理员 | ✅ |
+| PUT | `/employees/{id}` | 编辑资料、调薪（按生效日生成薪资段）、离职、负责人设置；工号不可改；仅管理员 | ✅ |
 | POST | `/employees/:id/delete` | 删除员工及其任职；有请假记录时拒绝；负责人员工同时停用账号；仅管理员 | ✅ |
 | GET | `/expense-items` | 支出项字典 | ✅ |
 
@@ -149,7 +149,7 @@
 
 | 方法 | 路径 | 说明 | 后端 |
 |---|---|---|---|
-| GET | `/dashboard/summary` | 首页汇总：今日/本月营收、支出、利润、待办 | ✅ |
+| GET | `/dashboard/summary` | 首页汇总：今日/本月营收、支出、利润、待办；`stallId` 按当前录入档口过滤，不传为全部可访问档口 | ✅ |
 | GET | `/reports/overview` | 分层汇总：总额 → 学校 → 档口；`month`；管理员看全部，负责人只看自己档口 | ✅ |
 | GET | `/reports/monthly-ledger` | 月度账本；`month` | ✅ |
 

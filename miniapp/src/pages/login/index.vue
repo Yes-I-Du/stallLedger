@@ -19,14 +19,14 @@
       <template v-else>
         <view class="code-title">输入验证码登录</view>
         <view class="tiny code-desc">
-          该微信号尚未开通。请输入管理员提供的 6 位验证码。
+          该微信号尚未开通。请输入管理员提供的 6 位验证码（数字+大小写字母，区分大小写）。
         </view>
         <input
           v-model="code"
           class="input code-input"
-          type="number"
+          type="text"
           maxlength="6"
-          placeholder="6 位数字验证码"
+          placeholder="6 位数字+字母验证码"
         />
         <button class="btn" :loading="verifying" @click="handleCodeLogin">
           验证并登录
@@ -39,7 +39,7 @@
 
     <view class="note">
       管理员首次微信登录自动开通管理账号；其他用户请使用管理员提供的 6
-      位验证码登录。一个验证码首次绑定微信后，后续可直接微信登录。
+      位验证码（数字+大小写字母）登录。一个验证码首次绑定微信后，后续可直接微信登录。
     </view>
   </view>
 </template>
@@ -103,8 +103,8 @@ async function handleCodeLogin() {
     return;
   }
   const value = code.value.trim();
-  if (!/^\d{6}$/.test(value)) {
-    uni.showToast({ title: "请输入 6 位数字验证码", icon: "none" });
+  if (!/^[0-9A-Za-z]{6}$/.test(value)) {
+    uni.showToast({ title: "请输入 6 位数字+字母验证码", icon: "none" });
     return;
   }
   verifying.value = true;

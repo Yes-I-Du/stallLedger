@@ -25,12 +25,12 @@
         <view class="grid-2">
           <view class="grid-item field">
             <view class="field-label">工号</view>
-            <input
-              v-model="form.code"
-              class="input"
-              placeholder="如 E003"
-              maxlength="20"
-            />
+            <view v-if="editingId" class="field-value">
+              {{ form.code || "—" }}
+            </view>
+            <view v-else class="field-value muted">
+              保存后自动生成 6 位工号
+            </view>
           </view>
           <view class="grid-item field">
             <view class="field-label">姓名</view>
@@ -176,9 +176,15 @@
                 :checked="form.managerStallIds.includes(item.id)"
                 color="#2f7d5b"
               />
-              <text class="tiny">{{ item.name }}（{{ item.code }}）</text>
+              <text class="tiny">{{ stallDisplay(item.id) }}</text>
+              <text v-if="item.managerName" class="tiny manager-owner">
+                （当前负责人：{{ item.managerName }}）
+              </text>
             </label>
           </checkbox-group>
+          <view class="tiny manager-rule">
+            一个档口只能有一个负责人；选择已有负责人的档口会转交负责人。
+          </view>
         </view>
 
         <view
@@ -214,7 +220,7 @@
               <text class="tiny"> · {{ item.code }}</text>
             </view>
             <view class="tiny">
-              {{ item.stallName || "未分配档口" }} · 入职
+              {{ employeeStallText(item) }} · 入职
               {{ item.hireDate || "—" }}
             </view>
             <view v-if="item.isManager" class="tiny manager-badge">
@@ -470,21 +476,20 @@ function onManagerStalls(event: Event) {
 function managerStallsText(item: EmployeeDetail): string {
   const ids = item.managerStallIds || [];
   if (!ids.length) return "未指定档口";
-  return ids
-    .map(
-      (id) => stalls.value.find((stall) => stall.id === id)?.name || `档口${id}`
-    )
-    .join("、");
+  return ids.map((id) => stallDisplay(id)).join("、");
+}
+
+function employeeStallText(item: EmployeeDetail): string {
+  if (item.stallId) {
+    const display = stallDisplay(item.stallId);
+    if (display !== "—") return display;
+  }
+  return item.stallName || "未分配档口";
 }
 
 async function submit() {
   if (saving.value) return;
-  const code = form.code.trim();
   const name = form.name.trim();
-  if (!code) {
-    uni.showToast({ title: "请填写工号", icon: "none" });
-    return;
-  }
   if (!name) {
     uni.showToast({ title: "请填写姓名", icon: "none" });
     return;
@@ -533,7 +538,6 @@ async function submit() {
   try {
     if (editingId.value) {
       const payload: EmployeeUpdate = {
-        code,
         name,
         phone: form.phone.trim(),
         monthlySalary: form.status === "RESIGNED" ? undefined : salary,
@@ -549,7 +553,6 @@ async function submit() {
       uni.showToast({ title: "已保存", icon: "success" });
     } else {
       const created = await masterApi.createEmployee({
-        code,
         name,
         phone: form.phone.trim() || undefined,
         hireDate: form.hireDate,
@@ -660,6 +663,15 @@ function showError(error: unknown) {
   align-items: center;
   gap: 12rpx;
   padding: 10rpx 0;
+  flex-wrap: wrap;
+}
+
+.manager-owner {
+  color: var(--warning);
+}
+
+.manager-rule {
+  margin-top: 8rpx;
 }
 
 .manager-badge {

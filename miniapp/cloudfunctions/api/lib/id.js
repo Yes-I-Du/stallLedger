@@ -19,4 +19,58 @@ async function nextId(name) {
   return after.data.seq;
 }
 
-module.exports = { nextId };
+/**
+ * 初始化员工工号计数器：取现有 6 位数字工号的最大值。
+ * 旧工号（如 E002）不参与，新工号统一从 000001 开始。
+ */
+async function ensureEmployeeCodeCounter() {
+  const ref = db.collection(C.counters).doc('employeeCode');
+  const existing = await ref.get().catch(() => null);
+  if (existing && existing.data) return;
+
+  const res = await db.collection(C.employees).limit(1000).get();
+  let max = 0;
+  for (const item of res.data || []) {
+    const code = String(item.code || '');
+    if (/^\d{6}$/.test(code)) {
+      max = Math.max(max, Number(code));
+    }
+  }
+  try {
+    await db.collection(C.counters).add({ data: { _id: 'employeeCode', seq: max } });
+  } catch (error) {
+    const again = await ref.get().catch(() => null);
+    if (!again || !again.data) throw error;
+  }
+}
+
+/**
+ * 自动生成 6 位自增员工工号（000001 起）。
+ * 使用数据库事务保证并发下不重复；事务不可用时退化为计数器 + 唯一索引。
+ */
+async function nextEmployeeCode() {
+  await ensureEmployeeCodeCounter();
+
+  let seq;
+  try {
+    seq = await db.runTransaction(async (transaction) => {
+      const ref = transaction.collection(C.counters).doc('employeeCode');
+      const res = await ref.get();
+      const next = Number(res.data.seq || 0) + 1;
+      if (next > 999999) throw new Error('员工编号已用尽');
+      await ref.update({ data: { seq: next } });
+      return next;
+    });
+  } catch (error) {
+    if (String(error.message || '').includes('员工编号已用尽')) throw error;
+    seq = await nextId('employeeCode');
+  }
+
+  if (!Number.isFinite(Number(seq)) || Number(seq) < 1) {
+    seq = await nextId('employeeCode');
+  }
+  if (Number(seq) > 999999) throw new Error('员工编号已用尽');
+  return String(seq).padStart(6, '0');
+}
+
+module.exports = { nextId, nextEmployeeCode };
