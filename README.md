@@ -55,8 +55,14 @@ npm run dev:h5           # H5 预览（仅 Mock 模式）
 
 ## 分支与协作
 
-- `dev`：当前开发分支（默认）
-- 提交前必须通过：
+- `dev`：默认开发分支，所有变更通过 PR 合入；
+- 功能分支：`feature/<简述>`，从 `dev` 拉出；
+- 流程：**PR → Code Review → 修改 → committer（当前仅 `@Yes-I-Du`）Squash 合入**；
+- 禁止直接 push 到 `dev`；团队成员不得自行合并自己的 PR；
+- CI 会在 PR 与 `dev` push 时运行 `type-check-and-build`；
+- 详细规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+提交前本地必须通过：
 
 ```bash
 cd miniapp
@@ -64,7 +70,7 @@ npm run type-check
 npm run build:mp-weixin
 ```
 
-- 不要提交 `node_modules/`、`dist/`、`project.private.config.json`、`.env.local`、日志与备份文件（已在 `.gitignore` 中忽略）。
+不要提交 `node_modules/`、`dist/`、`project.private.config.json`、`.env.local`、日志与备份文件（已在 `.gitignore` 中忽略）。
 
 ## 文档
 

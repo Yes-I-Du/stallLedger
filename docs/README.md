@@ -10,6 +10,7 @@
 | `食堂多档口营收记账系统需求文档.docx` | v1.0 原始需求（存档） |
 | `ERP功能评估.md` | 是否属于 ERP、现有功能合理性、与完整 ERP 的差距与优先级 |
 | `开发入门-从零启动与编译.md` | **新成员必读**：从 clone、安装、配置、启动到开发提交流程 |
+| `../CONTRIBUTING.md` | PR 流程、Code Review、committer 合入与分支保护约定 |
 | `prototype/index.html` | 低保真原型，浏览器直接打开 |
 
 ## 2. 技术方案
