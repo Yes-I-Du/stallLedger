@@ -1,5 +1,7 @@
 # stallLedger · 食堂多档口营收记账系统
 
+[![CI](https://github.com/Yes-I-Du/stallLedger/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/Yes-I-Du/stallLedger/actions/workflows/ci.yml)
+
 微信小程序 + 微信云开发（云函数 + 云数据库 + 云存储）实现的食堂多档口经营核算系统。
 
 ## 功能

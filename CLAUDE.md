@@ -23,6 +23,13 @@
 >
 > 2026-12-13 已确认的人事规则：员工支持编辑、调薪（按生效日期切分薪资段）与离职；档口月度人工按「任职天数 × 日工资 − 请假天数 × 日工资」自动折算；登录用户可编辑本人姓名与手机号；展示角色统一为「管理员 / 档口负责人」。
 
+## 协作与提交（2026-12-13）
+
+- 所有变更通过 PR 合入 `dev`：`功能分支 → PR → Code Review → 修改 → committer Squash 合入`。
+- Committer 当前仅 `@Yes-I-Du` 一人；团队成员不得自行合并自己的 PR。
+- 提交前必须通过 `cd miniapp && npm run type-check && npm run build:mp-weixin`。
+- 详细规则见 `CONTRIBUTING.md`；CI 在 PR 与 `dev` push 时运行 `type-check-and-build`。
+
 ## 文档维护规则（2026-12-10）
 
 - **每次新增或修改功能，必须同步补充/更新相关文档**，不接受只改代码不改文档。
