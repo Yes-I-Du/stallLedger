@@ -115,23 +115,16 @@ Reviewer 会给出：
 - Do not allow force pushes
 - Do not allow deletions
 
-> **当前限制**：仓库为私有仓库 + GitHub Free，GitHub 分支保护 API 返回 403（需 GitHub Pro 或改为公开仓库）。因此目前通过**团队约定 + CODEOWNERS + CI + committer 审核**执行；committer 在合并前必须人工核对 CI 与 review 状态。升级 GitHub Pro 或改为公开仓库后，应立即开启上述分支保护。
+> **分支保护已开启（2026-12-13）**：`dev` 已要求 PR、1 个 approval、CODEOWNERS 审核、CI `type-check-and-build` 通过、线性历史、禁止强推/删除、要求评审对话解决。
+>
+> 管理员（committer）保留 bypass 能力（`enforce_admins=false`），用于紧急处理；日常变更仍按 PR 流程执行。
 
-仓库合并设置已调整为：
+仓库合并设置：
 - 仅允许 **Squash and merge**；
 - 合并后自动删除功能分支；
 - 禁止 Merge commit 与 Rebase merge。
 
-### 3.1 无分支保护时的可选强制方案
-
-如果必须从技术上保证“只有 committer 能合并”，在**不升级 GitHub Pro**的前提下，可采用：
-
-- 团队成员仓库权限设为 **Read**；
-- 成员先 **Fork** 仓库，在自己的 fork 上建分支并推送；
-- 从 fork 向 `Yes-I-Du/stallLedger:dev` 发起 PR；
-- 只有 committer 拥有 Write/Admin 权限，因此只有 committer 能合并。
-
-代价是成员需要多一步 fork 与同步上游；如果团队人数不多、且都使用 Write 权限，则按本文流程 + committer 人工把关即可。
+> 仓库已改为公开仓库：任何人都可以 clone/查看；提交代码仍需被邀请为 collaborator 获得 Write 权限，或 Fork 后向 `dev` 发起 PR。
 
 ## 4. 代码与安全约定
 
