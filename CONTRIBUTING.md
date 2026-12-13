@@ -122,6 +122,17 @@ Reviewer 会给出：
 - 合并后自动删除功能分支；
 - 禁止 Merge commit 与 Rebase merge。
 
+### 3.1 无分支保护时的可选强制方案
+
+如果必须从技术上保证“只有 committer 能合并”，在**不升级 GitHub Pro**的前提下，可采用：
+
+- 团队成员仓库权限设为 **Read**；
+- 成员先 **Fork** 仓库，在自己的 fork 上建分支并推送；
+- 从 fork 向 `Yes-I-Du/stallLedger:dev` 发起 PR；
+- 只有 committer 拥有 Write/Admin 权限，因此只有 committer 能合并。
+
+代价是成员需要多一步 fork 与同步上游；如果团队人数不多、且都使用 Write 权限，则按本文流程 + committer 人工把关即可。
+
 ## 4. 代码与安全约定
 
 - 不提交 `node_modules/`、`dist/`、日志、备份；
