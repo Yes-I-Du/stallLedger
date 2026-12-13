@@ -1,0 +1,10 @@
+{
+  "name": "stall-ledger-api",
+  "version": "0.1.0",
+  "description": "食堂多档口营收记账系统 - 云开发 API",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "bcryptjs": "^2.4.3"
+  }
+}

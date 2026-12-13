@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>食堂多档口营收记账系统 · 低保真原型</title>
+<style>
+  :root{
+    --green:#07c160;
+    --green-dark:#06a552;
+    --blue:#2d6cdf;
+    --ink:#1f2329;
+    --muted:#8a9099;
+    --line:#e5e8ec;
+    --bg:#eef1f5;
+    --card:#ffffff;
+    --red:#d93026;
+    --orange:#ff8f1f;
+    --sidebar:#1f2a37;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(7,193,96,.08), transparent 26%),
+      radial-gradient(circle at 88% 0%, rgba(45,108,223,.08), transparent 30%),
+      var(--bg);
+  }
+  a{color:inherit;text-decoration:none}
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:18px;
+    padding:14px 28px;
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand-mark{
+    width:30px;height:30px;border-radius:9px;
+    background:var(--green);color:#fff;
+    display:grid;place-items:center;font-size:15px;font-weight:800;
+  }
+  .topbar .links{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .topbar .links a{
+    padding:7px 12px;border-radius:999px;font-size:13px;color:#4b5563;
+    border:1px solid transparent;
+  }
+  .topbar .links a:hover{background:#f2f4f7;border-color:var(--line)}
+  .wrap{max-width:1280px;margin:0 auto;padding:30px 24px 70px}
+  .hero{margin-bottom:26px}
+  .hero h1{font-size:26px;margin:0 0 8px}
+  .hero p{margin:0;color:#5b6470;line-height:1.7;font-size:14px}
+  .hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .chip{
+    font-size:12px;padding:5px 10px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);color:#4b5563;
+  }
+  .section{margin-top:44px}
+  .section-head{display:flex;align-items:end;gap:12px;margin-bottom:18px}
+  .section-head h2{font-size:20px;margin:0}
+  .section-head span{font-size:13px;color:var(--muted)}
+  .phone-grid{
+    display:flex;flex-wrap:wrap;gap:26px;justify-content:center;
+  }
+  .phone-item{width:375px}
+  .phone{
+    width:375px;height:760px;padding:9px;border-radius:40px;
+    background:linear-gradient(160deg,#333,#111);
+    box-shadow:0 20px 45px rgba(16,24,40,.18);
+    position:relative;
+  }
+  .phone::after{
+    content:"";position:absolute;top:15px;left:50%;transform:translateX(-50%);
+    width:94px;height:22px;border-radius:12px;background:#111;
+  }
+  .screen{
+    width:100%;height:100%;border-radius:32px;overflow:hidden;
+    background:#f6f7f9;display:flex;flex-direction:column;position:relative;
+  }
+  .statusbar{
+    height:32px;display:flex;align-items:center;justify-content:space-between;
+    padding:8px 18px 0;font-size:11px;color:#333;font-weight:600;flex:none;
+  }
+  .navbar{
+    height:46px;flex:none;display:flex;align-items:center;justify-content:center;
+    position:relative;font-size:16px;font-weight:600;background:#f6f7f9;
+  }
+  .navbar .back{position:absolute;left:16px;font-size:20px;color:#333;font-weight:400}
+  .navbar .more{position:absolute;right:16px;font-size:18px;color:#333}
+  .content{flex:1;overflow:auto;padding:12px 14px 78px}
+  .content.no-tab{padding-bottom:18px}
+  .card{
+    background:var(--card);border-radius:14px;padding:13px 14px;
+    margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.04);
+  }
+  .card.flat{box-shadow:none;border:1px solid var(--line)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .row.top{align-items:flex-start}
+  .muted{color:var(--muted);font-size:12px}
+  .tiny{font-size:11px;color:var(--muted)}
+  .amount{font-size:30px;font-weight:750;letter-spacing:-.5px;margin:4px 0}
+  .amount small{font-size:14px;font-weight:600;color:var(--muted);margin-left:2px}
+  .green{color:var(--green)}
+  .red{color:var(--red)}
+  .orange{color:var(--orange)}
+  .blue{color:var(--blue)}
+  .pill{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:11px;padding:3px 7px;border-radius:999px;
+    background:#eaf8f0;color:var(--green-dark);font-weight:600;
+  }
+  .pill.gray{background:#f2f4f7;color:#6b7280}
+  .pill.orange{background:#fff3e6;color:#b45309}
+  .pill.blue{background:#eaf1ff;color:#2458b3}
+  .pill.red{background:#fdecea;color:#b3261e}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{
+    background:#fff;border-radius:12px;padding:10px 12px;border:1px solid #f0f2f5;
+  }
+  .stat .k{font-size:11px;color:var(--muted);margin-bottom:4px}
+  .stat .v{font-size:17px;font-weight:700}
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+  .quick .q{background:#fff;border-radius:12px;padding:12px 4px;border:1px solid #f0f2f5}
+  .quick .q .ico{
+    width:36px;height:36px;border-radius:12px;margin:0 auto 6px;
+    display:grid;place-items:center;font-size:13px;font-weight:700;
+    background:#eaf8f0;color:var(--green-dark);
+  }
+  .quick .q:nth-child(2) .ico{background:#fff3e6;color:#b45309}
+  .quick .q:nth-child(3) .ico{background:#eaf1ff;color:#2458b3}
+  .quick .q:nth-child(4) .ico{background:#f3e8ff;color:#7e22ce}
+  .quick .q .t{font-size:11px;color:#4b5563}
+  .btn{
+    display:block;width:100%;border:0;border-radius:12px;padding:13px;
+    background:var(--green);color:#fff;font-size:15px;font-weight:650;
+    text-align:center;margin-top:10px;
+  }
+  .btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost{background:#eaf8f0;color:var(--green-dark)}
+  .btn.small{padding:8px 12px;font-size:12px;width:auto;display:inline-block;margin:0}
+  .field{background:#f7f8fa;border-radius:10px;padding:10px 12px;margin-top:8px}
+  .field .fl{font-size:11px;color:var(--muted);margin-bottom:3px}
+  .field .fv{font-size:14px;font-weight:600}
+  .input{
+    width:100%;border:0;background:transparent;font:inherit;font-size:14px;
+    color:var(--ink);outline:none;padding:0;
+  }
+  .input::placeholder{color:#b3b8bf}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+  .list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f1f3f5}
+  .list-item:last-child{border-bottom:0;padding-bottom:0}
+  .list-item:first-child{padding-top:0}
+  .avatar{
+    width:34px;height:34px;border-radius:10px;background:#eaf1ff;color:#2458b3;
+    display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;
+  }
+  .tabs{display:flex;gap:6px;background:#eceff3;padding:3px;border-radius:10px;margin-bottom:10px}
+  .tabs .t{flex:1;text-align:center;font-size:12px;padding:7px 0;border-radius:8px;color:#6b7280}
+  .tabs .t.on{background:#fff;color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chips .c{font-size:12px;padding:7px 12px;border-radius:999px;background:#f2f4f7;color:#4b5563}
+  .chips .c.on{background:#eaf8f0;color:var(--green-dark);font-weight:650}
+  .note{
+    font-size:11px;line-height:1.6;color:#7a828c;background:#f7f8fa;
+    border-radius:10px;padding:9px 11px;margin-top:10px;
+  }
+  .timeline{display:flex;gap:0;margin-top:12px}
+  .timeline .step{flex:1;position:relative;text-align:center;font-size:10px;color:var(--muted)}
+  .timeline .dot{
+    width:10px;height:10px;border-radius:50%;background:#dfe3e8;margin:0 auto 6px;
+    position:relative;z-index:1;
+  }
+  .timeline .step.done .dot{background:var(--green)}
+  .timeline .step.done{color:var(--green-dark);font-weight:600}
+  .timeline .step::before{
+    content:"";position:absolute;top:4px;left:-50%;width:100%;height:2px;background:#e9edf1;
+  }
+  .timeline .step:first-child::before{display:none}
+  .timeline .step.done::before{background:#bfe8cf}
+  .tabbar{
+    position:absolute;left:0;right:0;bottom:0;height:60px;
+    display:flex;align-items:center;justify-content:space-around;
+    background:rgba(255,255,255,.96);border-top:1px solid #eef0f3;
+    font-size:10px;color:#8a9099;padding-bottom:6px;
+  }
+  .tabbar .ti{text-align:center}
+  .tabbar .ti .ic{
+    width:22px;height:22px;border-radius:7px;margin:0 auto 2px;
+    background:#f2f4f7;color:#8a9099;display:grid;place-items:center;
+    font-size:10px;font-weight:700;
+  }
+  .tabbar .ti.on{color:var(--green-dark);font-weight:650}
+  .tabbar .ti.on .ic{background:#eaf8f0;color:var(--green-dark)}
+  .phone-cap{margin:12px 4px 0;font-size:13px;font-weight:650}
+  .phone-cap span{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.5}
+
+  /* Web admin */
+  .web-grid{display:flex;flex-direction:column;gap:26px}
+  .browser{
+    width:100%;max-width:1160px;margin:0 auto;border-radius:14px;overflow:hidden;
+    background:#fff;box-shadow:0 18px 45px rgba(16,24,40,.14);
+  }
+  .browser-bar{
+    height:38px;background:#f4f6f8;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:8px;padding:0 14px;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;background:#e0e3e8}
+  .dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+  .url{
+    margin-left:8px;flex:1;max-width:520px;height:24px;border-radius:6px;
+    background:#fff;border:1px solid var(--line);font-size:11px;color:#8a9099;
+    display:flex;align-items:center;padding:0 10px;
+  }
+  .app{display:flex;min-height:640px}
+  .sidebar{
+    width:196px;background:var(--sidebar);color:#cbd5e1;padding:16px 10px;flex:none;
+  }
+  .sidebar .logo{display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;padding:6px 8px 18px}
+  .sidebar .logo .m{
+    width:26px;height:26px;border-radius:7px;background:var(--green);
+    display:grid;place-items:center;font-size:12px;font-weight:800;
+  }
+  .sidebar .nav{font-size:12px;line-height:1.2}
+  .sidebar .nav a{
+    display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;
+    color:#aeb9c6;margin-bottom:2px;
+  }
+  .sidebar .nav a.on{background:#2b3a4d;color:#fff;font-weight:600}
+  .sidebar .nav .g{opacity:.55;width:14px;text-align:center}
+  .sidebar .split{height:1px;background:#2b3a4d;margin:12px 8px}
+  .main{flex:1;background:#f6f8fb;min-width:0}
+  .main-head{
+    height:56px;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+  }
+  .main-head h3{font-size:16px;margin:0}
+  .main-head .who{font-size:12px;color:var(--muted)}
+  .main-body{padding:18px 20px 24px}
+  .admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .astat{background:#fff;border:1px solid #edf0f4;border-radius:12px;padding:14px}
+  .astat .k{font-size:11px;color:var(--muted);margin-bottom:6px}
+  .astat .v{font-size:22px;font-weight:750}
+  .astat .s{font-size:11px;color:var(--muted);margin-top:4px}
+  .panel{background:#fff;border:1px solid #edf0f4;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .panel h4{font-size:13px;margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .select{
+    height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;
+    font-size:12px;color:#4b5563;padding:0 10px;display:flex;align-items:center;gap:16px;
+  }
+  .select.primary{border-color:#bcd0f6;color:#2458b3;background:#f7faff}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{
+    text-align:left;font-weight:600;color:#6b7280;background:#f8fafc;
+    padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td{padding:10px;border-bottom:1px solid #f1f3f5;color:#374151;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right}
+  .tag{font-size:10px;padding:3px 7px;border-radius:999px;font-weight:650}
+  .tag.green{background:#eaf8f0;color:#067a4b}
+  .tag.orange{background:#fff3e6;color:#b45309}
+  .tag.blue{background:#eaf1ff;color:#2458b3}
+  .tag.gray{background:#f2f4f7;color:#6b7280}
+  .tag.red{background:#fdecea;color:#b3261e}
+  .link{color:var(--blue);font-weight:600;font-size:12px}
+  .muted-row{color:#9aa1aa}
+  .legend{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .web-cap{max-width:1160px;margin:10px auto 0;font-size:13px;font-weight:650}
+  .web-cap span{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+  @media (max-width:760px){
+    .topbar{padding:12px 16px;gap:10px}
+    .topbar .links{display:none}
+    .wrap{padding:22px 12px 50px}
+    .phone-item,.phone{width:100%;max-width:375px}
+    .phone{margin:0 auto}
+    .app{min-height:0}
+    .sidebar{display:none}
+    .admin-stats{grid-template-columns:1fr 1fr}
+    .cols{grid-template-columns:1fr}
+    .browser{overflow-x:auto}
+    .main{min-width:720px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">档</span>食堂多档口营收记账系统</div>
+  <nav class="links">
+    <a href="#miniapp">微信小程序</a>
+    <a href="#web">Web 管理后台</a>
+    <a href="#rules">关键规则</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>低保真原型 · v1.1</h1>
+    <p>
+      用于确认信息层级、页面结构与关键交互，不代表最终视觉。小程序负责“录”，Web 后台负责“管”；
+      蓝色/绿色仅作区分，正式 UI 以设计稿为准。
+    </p>
+    <div class="meta">
+      <span class="chip">微信小程序 · uni-app</span>
+      <span class="chip">Web 后台 · Vue 3</span>
+      <span class="chip">云端部署</span>
+      <span class="chip">无审批请假</span>
+      <span class="chip">学校统一采购</span>
+    </div>
+  </section>
+
+  <!-- ============================ 小程序 ============================ -->
+  <section class="section" id="miniapp">
+    <div class="section-head">
+      <h2>微信小程序</h2>
+      <span>档口日常录入 · 操作员 / 管理员</span>
+    </div>
+
+    <div class="phone-grid">
+
+      <!-- M01 登录 -->
+      <div class="phone-item">
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+            <div class="navbar">档口账本</div>
+            <div class="content no-tab" style="display:flex;flex-direction:column;justify-content:center;padding:0 26px 40px;">
+              <div style="text-align:center;margin-bottom:26px;">
+                <div style="width:72px;height:72px;border-radius:22px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:800;margin:0 auto 14px;">档</div>
+                <div style="font-size:21px;font-weight:750;">食堂档口账本</div>
+                <div class="muted" style="margin-top:6px;">每天一录，月底不慌</div>
+              </div>
+              <button class="btn">微信一键登录</button>
+              <div class="divider"></div>
+              <div class="tiny" style="margin-bottom:6px;">首次使用请输入管理员提供的绑定码</div>
+              <div class="field">
+                <div class="fl">绑定码</div>
+                <input class="input" placeholder="6 位绑定码" value="123456">
+              </div>
+              <button class="btn secondary">绑定并登录</button>
+              <div class="note" style="margin-top:16px;">账号由管理员在 Web 后台创建；未绑定的微信无法查看任何档口数据。</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-cap">M01 登录 / 绑定<span>微信登录 + 一次性绑定码，避免陌生人看到账目。</span></div>
+      </div>
+
+      <!-- M02 首页 -->
+      <div class="phone-item">
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+            <div class="navbar">档口账本<span class="more">⋯</span></div>
+            <div class="content">
+              <div class="card" style="background:linear-gradient(135deg,#07c160,#04a94f);color:#fff;">
+                <div class="row">
+                  <div>
+                    <div style="font-size:12px;opacity:.86;">早上好，王师傅</div>
+                    <div style="font-size:16px;font-weight:700;margin-top:3px;">商业大学 · 一食堂 3 号档口</div>
+                  </div>
+                  <div style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:12px;font-weight:700;">王</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="row">
+                  <div class="muted">今日营收</div>
+                  <span class="pill">已录入</span>
+                </div>
+                <div class="amount">¥2,860<small>.00</small></div>
+                <div class="row">
+                  <div class="tiny">2026-11-28 周五</div>
+                  <button class="btn small ghost">修改</button>
+                </div>
+              </div>
+
+              <div class="grid2">
+                <div class="stat"><div class="k">本月营收</div><div class="v">¥68,200</div></div>
+                <div class="stat"><div class="k">本月支出</div><div class="v">¥41,300</div></div>
+                <div class="stat"><div class="k">本月利润</div><div class="v green">¥26,900</div></div>
+                <div class="stat"><div class="k">利润率</div><div class="v">39.4%</div></div>
+              </div>
+
+              <div style="height:10px"></div>
+              <div class="quick">
+                <div class="q"><div class="ico">收</div><div class="t">日营收</div></div>
+                <div class="q"><div class="ico">支</div><div class="t">支出</div></div>
+                <div class="q"><div class="ico">进</div><div class="t">进货报单</div></div>
+                <div class="q"><div class="ico">假</div><div class="t">请假</div></div>
+              </div>
+
+              <div class="card" style="margin-top:10px;">
+                <div class="row" style="margin-bottom:8px;"><div style="font-size:13px;font-weight:650;">待办提醒</div><span class="tiny">2 条</span></div>
+                <div class="list-item">
+                  <div style="display:flex;gap:8px;align-items:center;"><div class="avatar" style="background:#fff3e6;color:#b45309;">锁</div><div><div style="font-size:12px;font-weight:600;">10 月账本已锁定</div><div class="tiny">仅超管可更正</div></div></div>
+                  <span class="pill gray">查看</span>
+                </div>
+                <div class="list-item">
+                  <div style="display:flex;gap:8px;align-items:center;"><div class="avatar" style="background:#eaf1ff;color:#2458b3;">进</div><div><div style="font-size:12px;font-weight:600;">1 条报单待学校确认</div><div class="tiny">11-29 需要到货</div></div></div>
+                  <span class="pill blue">跟进</span>
+                </div>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="ti on"><div class="ic">首</div>首页</div>
+              <div class="ti"><div class="ic">录</div>录入</div>
+              <div class="ti"><div class="ic">单</div>报单</div>
+              <div class="ti"><div class="ic">我</div>我的</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-cap">M02 首页<span>今天的账有没有录、本月赚没赚钱、有什么待办，一屏看完。</span></div>
+      </div>
+
+      <!-- M03 日营收 -->
+      <div class="phone-item">
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+            <div class="navbar"><span class="back">‹</span>录入营收<span class="more">历史</span></div>
+            <div class="content">
+              <div class="card flat">
+                <div class="row">
+                  <div>
+                    <div class="muted">营业日期</div>
+                    <div style="font-size:15px;font-weight:650;margin-top:3px;">2026-11-28 周五</div>
+                  </div>
+                  <span class="pill blue">今天</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="muted">当日营收金额</div>
+                <div style="display:flex;align-items:baseline;gap:4px;margin-top:6px;">
+                  <span style="font-size:22px;font-weight:700;">¥</span>
+                  <input class="input" style="font-size:38px;font-weight:750;letter-spacing:-1px;" value="2860.00">
+                </div>
+                <div class="note">只能录入今天及以前；已锁定月份不可改。</div>
+              </div>
+
+              <div class="card flat">
+                <div class="fl" style="font-size:11px;color:var(--muted);margin-bottom:4px;">备注（可选）</div>
+                <input class="input" placeholder="如：堂食、外卖、团餐" value="堂食 + 外卖">
+              </div>
+
+              <div class="card">
+                <div class="row" style="margin-bottom:6px;"><div style="font-size:13px;font-weight:650;">最近记录</div><span class="tiny">本月</span></div>
+                <div class="list-item"><div><div style="font-size:12px;">11-27 周四</div><div class="tiny">堂食</div></div><div style="font-weight:650;">¥2,740.00</div></div>
+                <div class="list-item"><div><div style="font-size:12px;">11-26 周三</div><div class="tiny">堂食 + 外卖</div></div><div style="font-weight:650;">¥3,120.00</div></div>
+                <div class="list-item"><div><div style="font-size:12px;">11-25 周二</div><div class="tiny">堂食</div></div><div style="font-weight:650;">¥2,980.00</div></div>
+              </div>
+
+              <button class="btn">保存营收</button>
+            </div>
+            <div class="tabbar">
+              <div class="ti"><div class="ic">首</div>首页</div>
+              <div class="ti on"><div class="ic">录</div>录入</div>
+              <div class="ti"><div class="ic">单</div>报单</div>
+              <div class="ti"><div class="ic">我</div>我的</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-cap">M03 日营收录入<span>默认带出当前档口和今天，金额大键盘，减少输入步骤。</span></div>
+      </div>
+
+      <!-- M04 支出 -->
+      <div class="phone-item">
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+            <div class="navbar"><span class="back">‹</span>支出录入</div>
+            <div class="content">
+              <div class="tabs"><div class="t on">月度支出</div><div class="t">日支出</div></div>
+
+              <div class="card flat">
+                <div class="row"><div><div class="muted">月份</div><div style="font-size:15px;font-weight:650;margin-top:3px;">2026-11</div></div><span class="pill gray">未锁定</span></div>
+              </div>
+
+              <div class="card">
+                <div class="row"><div style="font-size:13px;font-weight:650;">自动计算</div><span class="tiny">只读</span></div>
+                <div class="list-item"><div><div style="font-size:12px;">抽点</div><div class="tiny">月营收 ¥68,200 × 18%</div></div><div style="font-weight:650;">¥12,276.00</div></div>
+                <div class="list-item"><div><div style="font-size:12px;">人工</div><div class="tiny">按员工工资汇总</div></div><div style="font-weight:650;">¥8,161.29</div></div>
+              </div>
+
+              <div class="card">
+                <div class="row"><div style="font-size:13px;font-weight:650;">手工支出</div><span class="pill">可编辑</span></div>
+                <div class="field">
+                  <div class="fl">洗消</div>
+                  <input class="input" value="800.00">
+                </div>
+                <div class="note">当前为「18 大包」：水费、电费、燃气费已包含在抽点中，不显示。</div>
+              </div>
+
+              <div class="card flat">
+                <div class="row"><div style="font-size:12px;">学校进货</div><div class="tiny">由报单汇总 · ¥15,200.00</div></div>
+                <div class="divider"></div>
+                <div class="row"><div style="font-size:12px;">其他</div><div class="tiny">日明细汇总 · ¥4,862.71</div></div>
+              </div>
+
+              <button class="btn">保存支出</button>
+            </div>
+            <div class="tabbar">
+              <div class="ti"><div class="ic">首</div>首页</div>
+              <div class="ti on"><div class="ic">录</div>录入</div>
+              <div class="ti"><div class="ic">单</div>报单</div>
+              <div class="ti"><div class="ic">我</div>我的</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-cap">M04 支出录入<span>自动项只读；18 模式自动隐藏水电燃气；日明细项不允许手改月汇总。</span></div>
+      </div>
+
+      <!-- M05 进货报单 -->
+      <div class="phone-item">
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+            <div class="navbar"><span class="back">‹</span>进货报单</div>
+            <div class="content">
+              <div class="card">
+                <div class="row">
+                  <div><div class="muted">报单号</div><div style="font-size:14px;font-weight:650;margin-top:3px;">PR-20261128-003</div></div>
+                  <span class="pill orange">草稿</span>
+                </div>
+              </div>
+
+              <div class="grid2">
+                <div class="field"><div class="fl">需求日期</div><div class="fv">2026-11-29</div></div>
+                <div class="field"><div class="fl">期望到货</div><div class="fv">2026-11-29</div></div>
+              </div>
+
+              <div class="card" style="margin-top:10px;">
+                <div class="row" style="margin-bottom:6px;"><div style="font-size:13px;font-weight:650;">食材明细</div><span class="tiny">3 项</span></div>
+                <div class="list-item"><div><div style="font-size:12px;font-weight:600;">土豆</div><div class="tiny">中号 · 50 kg</div></div><div style="font-weight:650;">¥150.00</div></div>
+                <div class="list-item"><div><div style="font-size:12px;font-weight:600;">青菜</div><div class="tiny">30 kg</div></div><div style="font-weight:650;">¥90.00</div></div>
+                <div class="list-item"><div><div style="font-size:12px;font-weight:650;">鸡蛋</div><div class="tiny">20 kg</div></div><div style="font-weight:650;">¥180.00</div></div>
+                <div class="divider"></div>
+                <div class="row"><div class="muted">预估合计</div><div style="font-size:17px;font-weight:750;">¥420.00</div></div>
+              </div>
+
+              <div class="card flat">
+                <div class="row"><div style="font-size:12px;">到货/采购说明</div><span class="tiny">学校统一采购</span></div>
+                <div style="font-size:12px;color:#4b5563;margin-top:6px;line-height:1.6;">周末备货，请学校按实际价格采购，金额以采购回填为准。</div>
+              </div>
+
+              <div class="card flat">
+                <div class="tiny" style="margin-bottom:8px;">状态流转</div>
+                <div class="timeline">
+                  <div class="step done"><div class="dot"></div>提交</div>
+                  <div class="step"><div class="dot"></div>学校确认</div>
+                  <div class="step"><div class="dot"></div>已采购</div>
+                  <div class="step"><div class="dot"></div>已计入</div>
+                </div>
+              </div>
+
+              <button class="btn">提交学校采购</button>
+            </div>
+            <div class="tabbar">
+              <div class="ti"><div class="ic">首</div>首页</div>
+              <div class="ti"><div class="ic">录</div>录入</div>
+              <div class="ti on"><div class="ic">单</div>报单</div>
+              <div class="ti"><div class="ic">我</div>我的</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-cap">M05 进货报单<span>档口汇总食材需求报学校；学校采购后回填实际金额，计入本档口支出。</span></div>
+      </div>
+
+      <!-- M07 请假 -->
+      <div class="phone-item">
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+            <div class="navbar"><span class="back">‹</span>请假记录</div>
+            <div class="content">
+              <div class="card flat">
+                <div class="muted">员工</div>
+                <div class="row" style="margin-top:6px;">
+                  <div style="display:flex;gap:10px;align-items:center;">
+                    <div class="avatar">李</div>
+                    <div><div style="font-size:14px;font-weight:650;">李阿姨</div><div class="tiny">3 号档口 · 月薪 ¥7,000</div></div>
+                  </div>
+                  <span class="pill blue">更换</span>
+                </div>
+              </div>
+
+              <div class="grid2" style="margin-top:10px;">
+                <div class="field"><div class="fl">开始日期</div><div class="fv">2026-11-28</div></div>
+                <div class="field"><div class="fl">结束日期</div><div class="fv">2026-11-28</div></div>
+              </div>
+
+              <div class="card flat" style="margin-top:10px;">
+                <div class="row"><div style="font-size:12px;">请假天数</div><div style="font-size:18px;font-weight:750;">1 天</div></div>
+                <div class="tiny" style="margin-top:4px;">按自然日计算，扣款 = 月薪 ÷ 当月自然天数 × 请假天数。</div>
+              </div>
+
+              <div class="card flat">
+                <div style="font-size:12px;font-weight:600;">请假类型</div>
+                <div class="chips">
+                  <span class="c on">事假</span>
+                  <span class="c">病假</span>
+                  <span class="c">其他</span>
+                </div>
+              </div>
+
+              <div class="card flat">
+                <div class="fl" style="font-size:11px;color:var(--muted);margin-bottom:4px;">事由</div>
+                <input class="input" value="家中有事">
+              </div>
+
+              <div class="note">无审批流：保存即生效，并立即重算该员工工资与本档口人工支出。</div>
+              <button class="btn">保存请假</button>
+            </div>
+            <div class="tabbar">
+              <div class="ti"><div class="ic">首</div>首页</div>
+              <div class="ti"><div class="ic">录</div>录入</div>
+              <div class="ti"><div class="ic">单</div>报单</div>
+              <div class="ti on"><div class="ic">我</div>我的</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-cap">M07 请假记录<span>只记录、不审批；保存后同时影响员工工资和档口人工支出。</span></div>
+      </div>
+
+      <!-- M08 报表 -->
+      <div class="phone-item">
+        <div class="phone">
+          <div class="screen">
+            <div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+            <div class="navbar"><span class="back">‹</span>我的报表</div>
+            <div class="content">
+              <div class="card flat">
+                <div class="row"><div><div class="muted">月份</div><div style="font-size:15px;font-weight:650;margin-top:3px;">2026-10</div></div><span class="pill gray">已锁定</span></div>
+              </div>
+
+              <div class="grid2" style="margin-top:10px;">
+                <div class="stat"><div class="k">营收</div><div class="v">¥68,200</div></div>
+                <div class="stat"><div class="k">支出</div><div class="v">¥41,300</div></div>
+                <div class="stat"><div class="k">利润</div><div class="v green">¥26,900</div></div>
+                <div class="stat"><div class="k">利润率</div><div class="v">39.4%</div></div>
+              </div>
+
+              <div class="card" style="margin-top:10px;">
+                <div class="row" style="margin-bottom:6px;"><div style="font-size:13px;font-weight:650;">支出构成</div><span class="tiny">元</span></div>
+                <div class="list-item"><div style="font-size:12px;">抽点</div><div style="font-weight:600;">12,276.00</div></div>
+                <div class="list-item"><div style="font-size:12px;">人工</div><div style="font-weight:600;">8,161.29</div></div>
+                <div class="list-item"><div style="font-size:12px;">洗消</div><div style="font-weight:600;">800.00</div></div>
+                <div class="list-item"><div style="font-size:12px;">学校进货</div><div style="font-weight:600;">15,200.00</div></div>
+                <div class="list-item"><div style="font-size:12px;">其他</div><div style="font-weight:600;">4,862.71</div></div>
+              </div>
+
+              <div class="note">已锁定月份仅超管可更正；普通操作员和管理员只读。完整工资表与 Excel 导出请用 Web 后台。</div>
+              <button class="btn secondary">查看明细</button>
+              <button class="btn ghost">导出汇总（不含工资）</button>
+            </div>
+            <div class="tabbar">
+              <div class="ti"><div class="ic">首</div>首页</div>
+              <div class="ti"><div class="ic">录</div>录入</div>
+              <div class="ti"><div class="ic">单</div>报单</div>
+              <div class="ti on"><div class="ic">我</div>我的</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-cap">M08 我的报表<span>小程序只做简版汇总；工资明细、全量报表和导出放 Web 后台。</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================ Web ============================ -->
+  <section class="section" id="web">
+    <div class="section-head">
+      <h2>Web 管理后台</h2>
+      <span>超管配置 · 管理员/超管报表 · 复杂操作</span>
+    </div>
+
+    <div class="web-grid">
+
+      <!-- W02 工作台 -->
+      <div>
+        <div class="browser">
+          <div class="browser-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><div class="url">admin.stall-ledger.example.com/dashboard</div></div>
+          <div class="app">
+            <aside class="sidebar">
+              <div class="logo"><span class="m">档</span>档口账本</div>
+              <nav class="nav">
+                <a class="on" href="#"><span class="g">▦</span>工作台</a>
+                <a href="#"><span class="g">校</span>学校管理</a>
+                <a href="#"><span class="g">档</span>档口管理</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">员</span>员工管理</a>
+                <a href="#"><span class="g">任</span>任职/调动</a>
+                <a href="#"><span class="g">用</span>用户与角色</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">账</span>月度账本</a>
+                <a href="#"><span class="g">锁</span>锁账管理</a>
+                <a href="#"><span class="g">薪</span>工资表</a>
+                <a href="#"><span class="g">采</span>采购汇总</a>
+                <a href="#"><span class="g">报</span>报表中心</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">审</span>审计日志</a>
+                <a href="#"><span class="g">设</span>系统设置</a>
+              </nav>
+            </aside>
+            <div class="main">
+              <div class="main-head"><h3>工作台</h3><div class="who">超级管理员 · 张明</div></div>
+              <div class="main-body">
+                <div class="admin-stats">
+                  <div class="astat"><div class="k">本月营收</div><div class="v">¥286,400</div><div class="s">较上月 +6.2%</div></div>
+                  <div class="astat"><div class="k">本月支出</div><div class="v">¥171,860</div><div class="s">抽点 / 人工 / 采购</div></div>
+                  <div class="astat"><div class="k">本月利润</div><div class="v" style="color:#067a4b;">¥114,540</div><div class="s">利润率 40.0%</div></div>
+                  <div class="astat"><div class="k">待处理报单</div><div class="v" style="color:#b45309;">7</div><div class="s">3 条待回填实际金额</div></div>
+                </div>
+                <div class="cols">
+                  <div class="panel">
+                    <h4>异常提醒</h4>
+                    <table>
+                      <tr><th>类型</th><th>档口</th><th>说明</th><th>操作</th></tr>
+                      <tr><td><span class="tag red">缺营收</span></td><td>一食堂 3 号</td><td>11-26 未录入</td><td><span class="link">去补录</span></td></tr>
+                      <tr><td><span class="tag orange">缺工资</span></td><td>二食堂 1 号</td><td>新员工未设工资标准</td><td><span class="link">去设置</span></td></tr>
+                      <tr><td><span class="tag blue">报单</span></td><td>一食堂 2 号</td><td>已采购未计入</td><td><span class="link">去计入</span></td></tr>
+                      <tr><td><span class="tag gray">锁账</span></td><td>全部</td><td>10 月已锁定</td><td><span class="link">查看</span></td></tr>
+                    </table>
+                  </div>
+                  <div class="panel">
+                    <h4>本月待办</h4>
+                    <div class="list-item"><div><div style="font-size:12px;font-weight:600;">回填 3 条报单实际金额</div><div class="tiny">一食堂 · 11-28</div></div><span class="tag orange">待处理</span></div>
+                    <div class="list-item"><div><div style="font-size:12px;font-weight:600;">确认 2 条请假记录</div><div class="tiny">无审批，仅核对</div></div><span class="tag blue">核对</span></div>
+                    <div class="list-item"><div><div style="font-size:12px;font-weight:600;">重算二食堂 1 号 11 月账本</div><div class="tiny">工资标准已补</div></div><span class="tag gray">重算</span></div>
+                    <div class="list-item"><div><div style="font-size:12px;font-weight:600;">导出 11 月工资表</div><div class="tiny">发放前核对</div></div><span class="tag green">导出</span></div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <h4>档口概览（本月）</h4>
+                  <table>
+                    <tr><th>档口</th><th class="num">营收</th><th class="num">支出</th><th class="num">利润</th><th>锁账</th></tr>
+                    <tr><td>商业大学 · 一食堂 3 号</td><td class="num">68,200.00</td><td class="num">41,300.00</td><td class="num" style="color:#067a4b;">26,900.00</td><td><span class="tag gray">未锁</span></td></tr>
+                    <tr><td>商业大学 · 二食堂 1 号</td><td class="num">92,400.00</td><td class="num">55,860.00</td><td class="num" style="color:#067a4b;">36,540.00</td><td><span class="tag gray">未锁</span></td></tr>
+                    <tr><td>师范大学 · 三食堂 2 号</td><td class="num">125,800.00</td><td class="num">74,700.00</td><td class="num" style="color:#067a4b;">51,100.00</td><td><span class="tag gray">未锁</span></td></tr>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="web-cap">W02 工作台<span>异常、待办、档口概览集中展示；超管一眼看到哪里需要处理。</span></div>
+      </div>
+
+      <!-- W09 月度账本 -->
+      <div>
+        <div class="browser">
+          <div class="browser-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><div class="url">admin.stall-ledger.example.com/ledgers</div></div>
+          <div class="app">
+            <aside class="sidebar">
+              <div class="logo"><span class="m">档</span>档口账本</div>
+              <nav class="nav">
+                <a href="#"><span class="g">▦</span>工作台</a>
+                <a href="#"><span class="g">校</span>学校管理</a>
+                <a href="#"><span class="g">档</span>档口管理</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">员</span>员工管理</a>
+                <a href="#"><span class="g">任</span>任职/调动</a>
+                <a href="#"><span class="g">用</span>用户与角色</a>
+                <div class="split"></div>
+                <a class="on" href="#"><span class="g">账</span>月度账本</a>
+                <a href="#"><span class="g">锁</span>锁账管理</a>
+                <a href="#"><span class="g">薪</span>工资表</a>
+                <a href="#"><span class="g">采</span>采购汇总</a>
+                <a href="#"><span class="g">报</span>报表中心</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">审</span>审计日志</a>
+                <a href="#"><span class="g">设</span>系统设置</a>
+              </nav>
+            </aside>
+            <div class="main">
+              <div class="main-head"><h3>月度账本</h3><div class="who">2026-11 · 未锁定</div></div>
+              <div class="main-body">
+                <div class="filters">
+                  <div class="select">学校：全部 ▾</div>
+                  <div class="select">档口：全部 ▾</div>
+                  <div class="select">月份：2026-11 ▾</div>
+                  <div class="select primary">状态：全部 ▾</div>
+                  <div class="select" style="margin-left:auto;color:#2458b3;border-color:#bcd0f6;background:#f7faff;">导出 Excel</div>
+                </div>
+                <div class="panel" style="padding:0;overflow:hidden;">
+                  <table>
+                    <tr>
+                      <th>档口</th><th class="num">营收</th><th class="num">抽点</th><th class="num">人工</th>
+                      <th class="num">进货</th><th class="num">其他支出</th><th class="num">支出合计</th><th class="num">利润</th><th>状态</th><th>操作</th>
+                    </tr>
+                    <tr>
+                      <td>一食堂 3 号</td><td class="num">68,200.00</td><td class="num">12,276.00</td><td class="num">8,161.29</td>
+                      <td class="num">15,200.00</td><td class="num">5,662.71</td><td class="num">41,300.00</td>
+                      <td class="num" style="color:#067a4b;font-weight:650;">26,900.00</td>
+                      <td><span class="tag gray">未锁</span></td><td><span class="link">查看</span> · <span class="link">重算</span></td>
+                    </tr>
+                    <tr>
+                      <td>二食堂 1 号</td><td class="num">92,400.00</td><td class="num">16,632.00</td><td class="num">10,428.00</td>
+                      <td class="num">21,800.00</td><td class="num">7,000.00</td><td class="num">55,860.00</td>
+                      <td class="num" style="color:#067a4b;font-weight:650;">36,540.00</td>
+                      <td><span class="tag gray">未锁</span></td><td><span class="link">查看</span> · <span class="link">重算</span></td>
+                    </tr>
+                    <tr>
+                      <td>三食堂 2 号</td><td class="num">125,800.00</td><td class="num">22,644.00</td><td class="num">14,256.00</td>
+                      <td class="num">28,000.00</td><td class="num">9,800.00</td><td class="num">74,700.00</td>
+                      <td class="num" style="color:#067a4b;font-weight:650;">51,100.00</td>
+                      <td><span class="tag gray">未锁</span></td><td><span class="link">查看</span> · <span class="link">重算</span></td>
+                    </tr>
+                    <tr class="muted-row">
+                      <td>一食堂 2 号（示例）</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+                      <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+                      <td><span class="tag orange">缺工资</span></td><td><span class="link">去处理</span></td>
+                    </tr>
+                  </table>
+                </div>
+                <div class="legend">说明：抽点为月营收 × 学校比例（支持超管按月覆写）；18 模式下水电燃气为 0；进货为报单实际金额汇总。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="web-cap">W09 月度账本<span>按月、按档口汇总；自动项与手工项分列，锁账状态和缺数一眼可见。</span></div>
+      </div>
+
+      <!-- W11 工资表 -->
+      <div>
+        <div class="browser">
+          <div class="browser-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><div class="url">admin.stall-ledger.example.com/salaries</div></div>
+          <div class="app">
+            <aside class="sidebar">
+              <div class="logo"><span class="m">档</span>档口账本</div>
+              <nav class="nav">
+                <a href="#"><span class="g">▦</span>工作台</a>
+                <a href="#"><span class="g">校</span>学校管理</a>
+                <a href="#"><span class="g">档</span>档口管理</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">员</span>员工管理</a>
+                <a href="#"><span class="g">任</span>任职/调动</a>
+                <a href="#"><span class="g">用</span>用户与角色</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">账</span>月度账本</a>
+                <a href="#"><span class="g">锁</span>锁账管理</a>
+                <a class="on" href="#"><span class="g">薪</span>工资表</a>
+                <a href="#"><span class="g">采</span>采购汇总</a>
+                <a href="#"><span class="g">报</span>报表中心</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">审</span>审计日志</a>
+                <a href="#"><span class="g">设</span>系统设置</a>
+              </nav>
+            </aside>
+            <div class="main">
+              <div class="main-head"><h3>工资表</h3><div class="who">2026-11 · 商业大学</div></div>
+              <div class="main-body">
+                <div class="filters">
+                  <div class="select">学校：商业大学 ▾</div>
+                  <div class="select">档口：全部 ▾</div>
+                  <div class="select">月份：2026-11 ▾</div>
+                  <div class="select" style="margin-left:auto;color:#2458b3;border-color:#bcd0f6;background:#f7faff;">导出工资表</div>
+                </div>
+                <div class="panel" style="padding:0;overflow:hidden;">
+                  <table>
+                    <tr><th>员工</th><th>档口</th><th class="num">在岗天数</th><th class="num">请假天数</th><th class="num">应发</th><th class="num">扣款</th><th class="num">实发</th><th>状态</th></tr>
+                    <tr><td>李阿姨</td><td>一食堂 3 号</td><td class="num">31</td><td class="num">2</td><td class="num">7,000.00</td><td class="num">451.61</td><td class="num" style="font-weight:650;">6,548.39</td><td><span class="tag green">已算</span></td></tr>
+                    <tr><td>辛泽</td><td>一食堂 3 号</td><td class="num">12</td><td class="num">0</td><td class="num">3,870.97</td><td class="num">0.00</td><td class="num" style="font-weight:650;">3,870.97</td><td><span class="tag green">已算</span></td></tr>
+                    <tr><td>原员工（10/20 调出）</td><td>一食堂 3 号</td><td class="num">19</td><td class="num">0</td><td class="num">4,290.32</td><td class="num">0.00</td><td class="num" style="font-weight:650;">4,290.32</td><td><span class="tag green">已算</span></td></tr>
+                    <tr><td>王小厨</td><td>二食堂 1 号</td><td class="num">31</td><td class="num">0</td><td class="num">9,000.00</td><td class="num">0.00</td><td class="num" style="font-weight:650;">9,000.00</td><td><span class="tag green">已算</span></td></tr>
+                    <tr class="muted-row"><td>新员工（待设工资）</td><td>二食堂 1 号</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="tag orange">缺工资标准</span></td></tr>
+                  </table>
+                </div>
+                <div class="legend">人工支出 = 各员工实发之和；调动日归新档口；请假扣款同时影响员工工资与档口人工支出。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="web-cap">W11 工资表<span>按员工/档口/月份查看在岗、请假、应发、扣款、实发；缺工资标准会被标红。</span></div>
+      </div>
+
+      <!-- W13 采购汇总 -->
+      <div>
+        <div class="browser">
+          <div class="browser-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><div class="url">admin.stall-ledger.example.com/purchases</div></div>
+          <div class="app">
+            <aside class="sidebar">
+              <div class="logo"><span class="m">档</span>档口账本</div>
+              <nav class="nav">
+                <a href="#"><span class="g">▦</span>工作台</a>
+                <a href="#"><span class="g">校</span>学校管理</a>
+                <a href="#"><span class="g">档</span>档口管理</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">员</span>员工管理</a>
+                <a href="#"><span class="g">任</span>任职/调动</a>
+                <a href="#"><span class="g">用</span>用户与角色</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">账</span>月度账本</a>
+                <a href="#"><span class="g">锁</span>锁账管理</a>
+                <a href="#"><span class="g">薪</span>工资表</a>
+                <a class="on" href="#"><span class="g">采</span>采购汇总</a>
+                <a href="#"><span class="g">报</span>报表中心</a>
+                <div class="split"></div>
+                <a href="#"><span class="g">审</span>审计日志</a>
+                <a href="#"><span class="g">设</span>系统设置</a>
+              </nav>
+            </aside>
+            <div class="main">
+              <div class="main-head"><h3>采购汇总</h3><div class="who">2026-11 · 学校统一采购</div></div>
+              <div class="main-body">
+                <div class="filters">
+                  <div class="select">月份：2026-11 ▾</div>
+                  <div class="select">状态：全部 ▾</div>
+                  <div class="select">档口：全部 ▾</div>
+                  <div class="select" style="margin-left:auto;color:#b45309;border-color:#fde0b8;background:#fffaf3;">3 条待回填</div>
+                </div>
+                <div class="panel" style="padding:0;overflow:hidden;">
+                  <table>
+                    <tr><th>报单号</th><th>档口</th><th>需求日</th><th class="num">预估金额</th><th class="num">实际金额</th><th>状态</th><th>操作</th></tr>
+                    <tr><td>PR-20261128-003</td><td>一食堂 3 号</td><td>11-29</td><td class="num">420.00</td><td class="num">—</td><td><span class="tag blue">已提交</span></td><td><span class="link">确认</span></td></tr>
+                    <tr><td>PR-20261128-002</td><td>一食堂 2 号</td><td>11-29</td><td class="num">1,260.00</td><td class="num">1,298.00</td><td><span class="tag green">已采购</span></td><td><span class="link">计入支出</span></td></tr>
+                    <tr><td>PR-20261127-011</td><td>二食堂 1 号</td><td>11-28</td><td class="num">2,400.00</td><td class="num">2,356.50</td><td><span class="tag green">已计入</span></td><td><span class="link">查看</span></td></tr>
+                    <tr><td>PR-20261127-009</td><td>三食堂 2 号</td><td>11-28</td><td class="num">980.00</td><td class="num">—</td><td><span class="tag orange">待采购</span></td><td><span class="link">回填</span></td></tr>
+                    <tr><td>PR-20261126-007</td><td>一食堂 3 号</td><td>11-27</td><td class="num">760.00</td><td class="num">742.00</td><td><span class="tag gray">已取消</span></td><td><span class="link">查看</span></td></tr>
+                  </table>
+                </div>
+                <div class="legend">流程：档口提交 → 学校确认 → 采购回填实际金额 → 计入报单档口的当月「学校进货」支出；不做库存结转。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="web-cap">W13 采购汇总<span>把各档口报单汇总给学校采购；实际金额回填后一键计入支出。</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================ 规则 ============================ -->
+  <section class="section" id="rules">
+    <div class="section-head"><h2>原型对应的关键规则</h2><span>与需求规格说明书 v1.1 一致</span></div>
+    <div class="card flat" style="max-width:980px;">
+      <div class="list-item"><div style="font-size:12px;font-weight:650;">权限</div><div class="tiny">操作员仅 1 个当前档口；管理员名下 N 个档口；服务端校验，越权 403。</div></div>
+      <div class="list-item"><div style="font-size:12px;font-weight:650;">营收</div><div class="tiny">一档口一天一条；0 也要显式录入；未来日期禁止；锁定后仅超管可改。</div></div>
+      <div class="list-item"><div style="font-size:12px;font-weight:650;">支出</div><div class="tiny">抽点/人工自动；洗消/水电燃气按月手工；进货/其他走日明细并汇总进月度。</div></div>
+      <div class="list-item"><div style="font-size:12px;font-weight:650;">抽点</div><div class="tiny">月营收 × 学校比例；18 大包不含水电燃气；超管可按月覆写并留痕。</div></div>
+      <div class="list-item"><div style="font-size:12px;font-weight:650;">工资</div><div class="tiny">月薪 ÷ 当月自然天数 ×（在岗天数 − 请假天数）；调动日归新档口；分段求和。</div></div>
+      <div class="list-item"><div style="font-size:12px;font-weight:650;">请假</div><div class="tiny">无审批，录入即生效；扣款同时影响员工工资与档口人工支出。</div></div>
+      <div class="list-item"><div style="font-size:12px;font-weight:650;">锁账</div><div class="tiny">每月 1 日 00:05 锁定上月；启动补跑；超管可解锁/强制锁定，均留痕。</div></div>
+      <div class="list-item"><div style="font-size:12px;font-weight:650;">审计</div><div class="tiny">营收、支出、报单、请假、任职、开关、覆写全部写更改历史；历史只追加。</div></div>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>

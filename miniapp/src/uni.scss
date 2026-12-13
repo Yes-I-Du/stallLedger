@@ -1,0 +1,50 @@
+/**
+ * 全局 SCSS 变量。uni.scss 会被自动注入到所有 SCSS 样式。
+ * 具体页面的颜色建议优先使用 styles/global.scss 里的 CSS 变量。
+ */
+
+/* 品牌色 */
+$brand: #07c160;
+$brand-dark: #06a552;
+$brand-soft: #eaf8f0;
+
+/* 文字 */
+$ink: #1f2329;
+$muted: #8a9099;
+$line: #e5e8ec;
+
+/* 背景 */
+$bg: #f6f7f9;
+$card: #ffffff;
+
+/* 状态 */
+$danger: #d93026;
+$warning: #ff8f1f;
+$blue: #2d6cdf;
+
+/* uni-app 兼容变量 */
+$uni-color-primary: $brand;
+$uni-color-success: $brand;
+$uni-color-warning: $warning;
+$uni-color-error: $danger;
+$uni-text-color: $ink;
+$uni-text-color-inverse: #fff;
+$uni-text-color-grey: $muted;
+$uni-text-color-placeholder: #b3b8bf;
+$uni-bg-color: $card;
+$uni-bg-color-grey: $bg;
+$uni-border-color: $line;
+$uni-border-radius-sm: 8rpx;
+$uni-border-radius-base: 16rpx;
+$uni-border-radius-lg: 24rpx;
+$uni-border-radius-circle: 50%;
+$uni-font-size-sm: 22rpx;
+$uni-font-size-base: 28rpx;
+$uni-font-size-lg: 32rpx;
+$uni-spacing-row-sm: 10rpx;
+$uni-spacing-row-base: 20rpx;
+$uni-spacing-row-lg: 30rpx;
+$uni-spacing-col-sm: 8rpx;
+$uni-spacing-col-base: 16rpx;
+$uni-spacing-col-lg: 24rpx;
+$uni-opacity-disabled: 0.45;
