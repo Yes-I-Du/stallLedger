@@ -61,7 +61,7 @@ async function monthlyLedger(event) {
 
 /**
  * 分层营收汇总：总额 → 学校 → 档口。
- * 老板看全部档口，负责人只看自己负责的档口。
+ * 管理员看全部档口，负责人只看自己负责的档口。
  */
 async function overview(event) {
   const user = await requireUser();

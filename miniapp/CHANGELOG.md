@@ -196,7 +196,7 @@
 
 ### 变更
 
-- `.env.development` 切换为真实后端联调：`VITE_USE_MOCK=false`，`VITE_API_BASE_URL=http://localhost:8080/api/v1`。
+- `.env.development` 切换为真实后端联调（历史；2026-12-13 已移除 HTTP 模式，仅保留云开发）。
 - `stores/auth.ts`：开发构建下 `uni.login` 失败或未返回 code 时回退 `dev-code`，便于游客 AppID 联调后端 Mock 微信；生产构建不启用。
 - 联调验证通过：微信登录、绑定码 `123456`、`/auth/me`、日营收列表/汇总/新增/修改；确认前端 `Revenue` 与后端 `RevenueVO` 字段一致。
 - 已知缺口：首页依赖的 `/dashboard/summary` 尚未实现，真实后端模式下会 404。

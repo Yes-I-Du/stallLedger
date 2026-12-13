@@ -28,7 +28,7 @@ function isSuperAdmin(user) {
 }
 
 /**
- * 管理员能力只属于老板（超级管理员）。
+ * 管理员能力只属于管理员（管理员）。
  * 档口负责人是 OPERATOR，只能录自己档口的日常数据，不能做管理员操作。
  */
 function isAdminOrSuperAdmin(user) {
@@ -81,7 +81,7 @@ function assertVersion(actual, request) {
 
 function assertAdmin(user) {
   if (!isAdminOrSuperAdmin(user)) {
-    throw new BizError(40101, '仅老板可操作');
+    throw new BizError(40101, '仅管理员可操作');
   }
 }
 

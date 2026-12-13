@@ -125,7 +125,7 @@ function schoolVO(school) {
   };
 }
 
-/** 学校列表（仅老板） */
+/** 学校列表（仅管理员） */
 async function schools() {
   const user = await requireUser();
   assertAdmin(user);
@@ -134,7 +134,7 @@ async function schools() {
   return { items, total: items.length };
 }
 
-/** 新增学校（仅老板） */
+/** 新增学校（仅管理员） */
 async function createSchool(event) {
   const user = await requireUser();
   assertAdmin(user);
@@ -173,7 +173,7 @@ async function createSchool(event) {
   return schoolVO(school);
 }
 
-/** 修改学校名称/编码/抽点/状态（仅老板） */
+/** 修改学校名称/编码/抽点/状态（仅管理员） */
 async function updateSchool(event) {
   const user = await requireUser();
   assertAdmin(user);
@@ -246,7 +246,7 @@ async function updateSchool(event) {
   return schoolVO({ ...school, ...data });
 }
 
-/** 新增档口（仅老板） */
+/** 新增档口（仅管理员） */
 async function createStall(event) {
   const user = await requireUser();
   assertAdmin(user);
@@ -302,7 +302,7 @@ async function createStall(event) {
   };
 }
 
-/** 修改档口名称/状态（仅老板） */
+/** 修改档口名称/状态（仅管理员） */
 async function updateStall(event) {
   const user = await requireUser();
   assertAdmin(user);
@@ -364,7 +364,7 @@ async function updateStall(event) {
   };
 }
 
-/** 设置档口负责人（仅老板）：按手机号复用/创建负责人账号 */
+/** 设置档口负责人（仅管理员）：按手机号复用/创建负责人账号 */
 async function assignStallManager(event) {
   const user = await requireUser();
   assertAdmin(user);
@@ -396,7 +396,7 @@ async function assignStallManager(event) {
   };
 }
 
-/** 清除档口负责人（仅老板） */
+/** 清除档口负责人（仅管理员） */
 async function clearStallManager(event) {
   const user = await requireUser();
   assertAdmin(user);

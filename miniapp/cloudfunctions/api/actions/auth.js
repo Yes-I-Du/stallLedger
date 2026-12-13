@@ -20,7 +20,7 @@ function tokenOf(user) {
   };
 }
 
-/** 系统是否已有老板（超级管理员）；只有首位登录者会自动成为老板 */
+/** 系统是否已有管理员（管理员）；只有首位登录者会自动成为管理员 */
 async function hasSuperAdmin() {
   const res = await db.collection(C.users).limit(100).get();
   return (res.data || []).some((user) =>
@@ -46,7 +46,7 @@ async function nextUserId() {
   return max + 1;
 }
 
-/** 首次登录自动建号：仅创建老板（超级管理员），不再自动创建普通账号 */
+/** 首次登录自动建号：仅创建管理员（管理员），不再自动创建普通账号 */
 async function provisionOwner({ openid: oid }) {
   const stallIds = await defaultStallIds();
   const now = new Date();
@@ -78,10 +78,10 @@ async function login() {
   if (!user) {
     const ownerExists = await hasSuperAdmin();
     if (ownerExists) {
-      // 非老板用户：微信登录后需要老板提供的 6 位验证码
+      // 非管理员用户：微信登录后需要管理员提供的 6 位验证码
       return {
         needCode: true,
-        message: '该微信号尚未开通，请输入老板提供的 6 位验证码',
+        message: '该微信号尚未开通，请输入管理员提供的 6 位验证码',
       };
     }
     user = await provisionOwner({ openid: oid });
@@ -96,8 +96,8 @@ async function login() {
 }
 
 /**
- * 微信登录 + 验证码登录（非老板用户）。
- * 验证码由老板创建负责人时生成，首次输入后绑定当前微信 openid。
+ * 微信登录 + 验证码登录（非管理员用户）。
+ * 验证码由管理员创建负责人时生成，首次输入后绑定当前微信 openid。
  */
 async function loginByCode(event) {
   const code = String(event.payload?.code || '').trim();
@@ -120,7 +120,7 @@ async function loginByCode(event) {
   const res = await db.collection(C.users)
     .where({ loginCode: code }).limit(1).get();
   user = res.data[0];
-  if (!user) throw new BizError(40000, '验证码错误，请向老板确认');
+  if (!user) throw new BizError(40000, '验证码错误，请向管理员确认');
   if (user.status !== 'ACTIVE') throw new BizError(40300, '账号已停用');
   if (user.openid && user.openid !== oid) {
     throw new BizError(40900, '该验证码已绑定其他微信');
@@ -142,7 +142,7 @@ async function me() {
   const ids = Array.isArray(user.stallIds) ? user.stallIds : [];
   let stalls = [];
   if (isOwner) {
-    // 老板可见全部档口；负责人只看自己负责的档口
+    // 管理员可见全部档口；负责人只看自己负责的档口
     const res = await db.collection(C.stalls).limit(100).get();
     stalls = res.data;
   } else if (ids.length) {
